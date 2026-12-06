@@ -245,6 +245,10 @@ button { font: inherit; cursor: pointer; }
 .bouton.gomme { background: #f3a9b6; color: #4a2f37; }
 
 .groupe { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+#bloc-themes { margin-top: 1.6rem; }
+.themes-matiere { margin: 0 0 .9rem; }
+.themes-matiere h3 { font-size: 1rem; margin: 0 0 .4rem; color: var(--encre-pale); }
+.bouton.theme { font-family: var(--craie-police); font-size: .95rem; padding: .45rem .8rem; }
 .matiere { font-size: 1.05rem; padding: .85rem 1.3rem; font-family: var(--craie-police); }
 
 /* Les sujets d'histoire à cocher sont des boutons de choix, comme les
@@ -856,6 +860,10 @@ dialog.infos .journal .majeur { color: var(--juste); }
 .fiche-enonce { margin: .1rem 0 .35rem; white-space: pre-line; }
 .fiche-figure { margin: .3rem 0; }
 .fiche-figure svg, .fiche-vignette svg { max-width: 100%; height: auto; }
+/* Une carte sur papier : assez grande pour lire les contours, assez petite pour
+   que vingt questions ne fassent pas dix pages. Le style en ligne de la carte
+   (560 px) vaut pour l'écran. */
+.fiche-figure svg.carte { max-width: 8.5cm !important; }
 
 .fiche-choix { list-style: none; padding: 0; margin: .2rem 0 0;
                display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
@@ -1157,7 +1165,8 @@ li.fiche-court .fiche-reglure {
       <div class="jeton"><b id="compte-maths">0</b><span>en mathématiques</span></div>
       <div class="jeton"><b id="compte-francais">0</b><span>en français</span></div>
       <div class="jeton"><b id="compte-sciences">0</b><span>en sciences</span></div>
-      <div class="jeton"><b id="compte-histoire-geo">0</b><span>en histoire-géo</span></div>
+      <div class="jeton"><b id="compte-histoire">0</b><span>en histoire</span></div>
+      <div class="jeton"><b id="compte-geographie">0</b><span>en géographie</span></div>
       <div class="jeton"><b id="compte-numerique">0</b><span>en numérique</span></div>
       <div class="jeton"><b id="compte-emc">0</b><span>en EMC</span></div>
       <div class="jeton"><b id="compte-revisions">0</b><span>en révisions</span></div>
@@ -1211,8 +1220,10 @@ li.fiche-court .fiche-reglure {
         <span class="emoji" aria-hidden="true">🖋️</span>Français</button>
       <button type="button" class="bouton matiere" data-matiere="sciences">
         <span class="emoji" aria-hidden="true">🔬</span>Sciences</button>
-      <button type="button" class="bouton matiere" data-matiere="histoire_geo">
-        <span class="emoji" aria-hidden="true">🗺️</span>Histoire-géo</button>
+      <button type="button" class="bouton matiere" data-matiere="histoire">
+        <span class="emoji" aria-hidden="true">📜</span>Histoire</button>
+      <button type="button" class="bouton matiere" data-matiere="geographie">
+        <span class="emoji" aria-hidden="true">🗺️</span>Géographie</button>
       <button type="button" class="bouton matiere" data-matiere="numerique">
         <span class="emoji" aria-hidden="true">💻</span>Numérique</button>
       <button type="button" class="bouton matiere" data-matiere="emc">
@@ -1221,6 +1232,15 @@ li.fiche-court .fiche-reglure {
         <span class="emoji" aria-hidden="true">🧠</span>Révisions</button>
       <button type="button" class="bouton matiere" data-matiere="tout">
         <span class="emoji" aria-hidden="true">🎒</span>Tout</button>
+    </div>
+
+    <!-- Réviser un seul thème du programme : une période en histoire, un thème
+         ou les cartes en géographie. Les boutons sont fabriqués par app/ui.js
+         à partir des domaines du programme (app/domaines.js) : un thème sans
+         question à poser n'a pas de bouton. -->
+    <div id="bloc-themes" hidden>
+      <h2><span class="emoji" aria-hidden="true">🎯</span>Ou un seul thème</h2>
+      <div id="liste-themes"></div>
     </div>
 
     <p class="attente" id="bloc-attente" hidden><span id="texte-attente"></span></p>
@@ -1481,8 +1501,10 @@ li.fiche-court .fiche-reglure {
                 aria-pressed="false"><span class="emoji" aria-hidden="true">🖋️</span>Français</button>
         <button type="button" class="bouton matiere" data-fiche-matiere="sciences"
                 aria-pressed="false"><span class="emoji" aria-hidden="true">🔬</span>Sciences</button>
-        <button type="button" class="bouton matiere" data-fiche-matiere="histoire_geo"
-                aria-pressed="false"><span class="emoji" aria-hidden="true">🗺️</span>Histoire-géo</button>
+        <button type="button" class="bouton matiere" data-fiche-matiere="histoire"
+                aria-pressed="false"><span class="emoji" aria-hidden="true">📜</span>Histoire</button>
+        <button type="button" class="bouton matiere" data-fiche-matiere="geographie"
+                aria-pressed="false"><span class="emoji" aria-hidden="true">🗺️</span>Géographie</button>
         <button type="button" class="bouton matiere" data-fiche-matiere="numerique"
                 aria-pressed="false"><span class="emoji" aria-hidden="true">💻</span>Numérique</button>
         <button type="button" class="bouton matiere" data-fiche-matiere="emc"
@@ -1757,6 +1779,8 @@ li.fiche-court .fiche-reglure {
 <script src="app/contraintes.js"></script>
 <script src="app/qcm.js"></script>
 <script src="app/figures.js"></script>
+<script src="app/cartes-donnees.js"></script>
+<script src="app/cartes.js"></script>
 <script src="app/registre.js"></script>
 <script src="app/domaines.js"></script>
 <script src="app/lexique/lexique.js"></script>
@@ -1780,6 +1804,7 @@ li.fiche-court .fiche-reglure {
 <script src="app/banques/emc.js"></script>
 <script src="app/banques/sciences.js"></script>
 <script src="app/banques/histoire-geo.js"></script>
+<script src="app/generateurs/geographie-cartes.js"></script>
 <script src="app/banques/numerique.js"></script>
 <script src="app/generateurs/revisions-tables.js"></script>
 <script src="app/profil.js"></script>

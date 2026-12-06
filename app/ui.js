@@ -24,8 +24,10 @@
      — et reste donc ici. */
   function nomMatiere(id) {
     if (id === 'erreurs') return 'Tes erreurs à revoir';
-    var m = CM2.matieres.get(id);
-    return m ? m.nom : id;
+    // Une matière, « tout », un thème d'une matière, ou une ancienne matière
+    // qu'un cahier d'avant la séparation histoire / géographie peut nommer.
+    var sel = CM2.matieres.selection(id);
+    return sel ? sel.nom : 'Révisions';
   }
 
   var etat = {
@@ -236,6 +238,7 @@
     afficherRappelSauvegarde();
     appliquerConfort();
     dessinerSujetsOptionnels();
+    dessinerThemes();
 
     // Une série mise en pause attend sagement son tour, dans ce cahier-ci.
     var enCours = P.seanceEnCours();
@@ -291,6 +294,9 @@
       b.addEventListener('click', function () {
         P.basculerSujet(spec.id);
         dessinerSujetsOptionnels();
+        // Cocher ou décocher un sujet peut faire apparaître ou disparaître le
+        // bouton de son thème.
+        dessinerThemes();
       });
       zone.appendChild(b);
     });
@@ -300,6 +306,54 @@
       ? choisis + ' ' + F.pluriel(choisis, 'sujet coché', 'sujets cochés') +
         ' : ' + F.pluriel(choisis, 'il entrera', 'ils entreront') + ' dans les séries.'
       : 'Aucun sujet coché : ces questions ne sont pas posées.';
+  }
+
+  /** Les thèmes qu'on peut réviser seuls : une période en histoire, un thème
+      ou les cartes en géographie.
+
+      Les boutons viennent des domaines du programme (app/domaines.js), donc
+      du référentiel : leur libellé est celui du Bulletin officiel. Un thème
+      n'a de bouton que s'il a au moins une sorte d'exercice à servir — en
+      histoire, l'âge industriel n'en a aucune tant que personne n'a coché ses
+      sujets plus bas. */
+  var MATIERES_A_THEMES = ['histoire', 'geographie'];
+
+  function dessinerThemes() {
+    var zone = $('liste-themes');
+    zone.innerHTML = '';
+    var total = 0;
+    MATIERES_A_THEMES.forEach(function (id) {
+      var m = CM2.matieres.get(id);
+      var boutons = CM2.domaines.sousDomaines(id).filter(function (sd) {
+        return Prog.specsDe(CM2.matieres.cleTheme(id, sd.id)).length > 0;
+      });
+      if (!boutons.length) return;
+
+      var bloc = document.createElement('div');
+      bloc.className = 'themes-matiere';
+      var titre = document.createElement('h3');
+      titre.textContent = m.nom;
+      bloc.appendChild(titre);
+      var groupe = document.createElement('div');
+      groupe.className = 'groupe';
+      groupe.setAttribute('role', 'group');
+      groupe.setAttribute('aria-label', 'Thèmes de ' + m.nom.toLowerCase());
+      boutons.forEach(function (sd) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bouton theme';
+        b.textContent = sd.nom;
+        b.setAttribute('data-theme', CM2.matieres.cleTheme(id, sd.id));
+        b.addEventListener('click', function () {
+          demarrer(b.getAttribute('data-theme'), etat.nombre);
+        });
+        groupe.appendChild(b);
+        total++;
+      });
+      bloc.appendChild(groupe);
+      zone.appendChild(bloc);
+    });
+    $('bloc-themes').hidden = !total;
   }
 
   /* --- Confort de lecture -----------------------------------------------

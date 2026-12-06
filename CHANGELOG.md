@@ -22,9 +22,13 @@ La numérotation est `1.MAJEUR.MINEUR`.
 
 🌟 marque une version majeure, 🔧 une version mineure.
 
-**Version actuelle : `1.12.11` — 14 novembre 2026.**
+**Version actuelle : `1.13.00` — 6 décembre 2026.**
 
 ---
+
+## 🔧 1.13.00 — 6 décembre 2026
+
+L'histoire et la géographie deviennent deux matières, avec chacune son bouton, son compteur et ses fiches. On peut aussi réviser un seul thème : une période en histoire, un thème ou les cartes en géographie. Nouvelles questions sur carte, pour « nommer et localiser les grands repères géographiques » : massifs, fleuves, régions et chefs-lieux, mers, pays voisins, pays d'Europe, continents et océans — 76 repères, sur des cartes tracées à partir de données publiques (IGN, Natural Earth). Le sujet des deux guerres mondiales, jusqu'ici volontairement vide, est interrogé sur ses seuls repères chronologiques — les années des deux guerres, le 11 novembre, le 8 mai —, ajoutés au référentiel avec leur source officielle. Les cahiers existants continuent sans rupture : un exercice raté en « histoire-géographie » revient dans la bonne matière.
 
 ## 🔧 1.12.11 — 14 novembre 2026
 
@@ -196,4 +200,4 @@ Socle de production — tirage déterministe, contrôle des contraintes du progr
 
 ---
 
-*42 versions depuis le 11 septembre 2026.*
+*43 versions depuis le 11 septembre 2026.*

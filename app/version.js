@@ -287,7 +287,23 @@
     { numero: '1.12.11', date: '2026-11-14',
       quoi: 'Lien de téléchargement du code source, en bas de page et dans la ' +
             'fenêtre « à propos ». Le lien est relatif : il ne fonctionne que ' +
-            'sur un site qui sert le fichier sources-cm2.zip à côté de la page.' }
+            'sur un site qui sert le fichier sources-cm2.zip à côté de la page.' },
+
+    { numero: '1.13.00', date: '2026-12-06',
+      quoi: 'L\'histoire et la géographie deviennent deux matières, avec chacune ' +
+            'son bouton, son compteur et ses fiches. On peut aussi réviser un seul ' +
+            'thème : une période en histoire, un thème ou les cartes en ' +
+            'géographie. Nouvelles questions sur carte, pour « nommer et ' +
+            'localiser les grands repères géographiques » : massifs, fleuves, ' +
+            'régions et chefs-lieux, mers, pays voisins, pays d\'Europe, ' +
+            'continents et océans — 76 repères, sur des cartes tracées à partir de ' +
+            'données publiques (IGN, Natural Earth). Le sujet des deux guerres ' +
+            'mondiales, jusqu\'ici volontairement vide, est interrogé sur ses ' +
+            'seuls repères chronologiques — les années des deux guerres, le 11 ' +
+            'novembre, le 8 mai —, ajoutés au référentiel avec leur source ' +
+            'officielle. Les cahiers existants continuent sans rupture : un ' +
+            'exercice raté en « histoire-géographie » revient dans la bonne ' +
+            'matière.' }
   ];
 
   var actuelle = HISTORIQUE[HISTORIQUE.length - 1];

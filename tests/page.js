@@ -28,6 +28,8 @@
   /* --- La justesse : on recalcule la réponse depuis l'énoncé ---------- */
 
   function oracle(graines) {
+    // Les questions sur carte se vérifient sur les tracés.
+    ORACLE.utiliserCartes(CM2.cartesDonnees);
     var corps = document.getElementById('lignes-oracle');
     var details = [];
     var recalculesEnTout = 0, fauxEnTout = 0, inconnusEnTout = 0, couverts = 0;
@@ -99,7 +101,8 @@
       if (ORACLE.aUneRegle(spec.id)) return;
       var raison = ORACLE.raisonHorsPortee(spec.id) ||
         (spec.matiere === 'mathematiques' ? 'aucune règle de recalcul écrite'
-         : spec.matiere === 'emc' ? 'banque écrite, contrôlée à part sur le référentiel'
+         : ['emc', 'sciences', 'histoire', 'geographie', 'numerique'].indexOf(spec.matiere) !== -1
+           ? 'banque écrite, contrôlée à part sur le référentiel'
          : 'réponse de langue, contrôlée par relecture');
       parRaison[raison] = (parRaison[raison] || 0) + 1;
     });

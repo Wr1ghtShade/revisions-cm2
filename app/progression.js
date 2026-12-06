@@ -126,10 +126,19 @@
     return liste.filter(function (e) { return !!e && !!CM2.registre.get(e.id); });
   }
 
-  function filtrerMatiere(liste, matiere) {
+  /* La matière d'un exercice raté se lit sur sa sorte, au registre, et non
+     sur le champ « matiere » noté dans le cahier au moment de l'échec : depuis
+     que l'histoire et la géographie sont deux matières, les ratés notés avant
+     portent encore « histoire_geo ». Lus au registre, ils reviennent dans la
+     bonne matière sans qu'on touche aux cahiers.
+
+     `cle` est une clef de sélection (app/matieres.js) : une matière, « tout »,
+     ou une matière suivie d'un thème. Une clef inconnue ne retient rien. */
+  function filtrerMatiere(liste, cle) {
     var connus = rejouables(liste);
-    if (!matiere || matiere === 'tout') return connus;
-    return connus.filter(function (e) { return e.matiere === matiere; });
+    if (!cle || cle === 'tout') return connus;
+    var sel = CM2.matieres.selection(cle);
+    return connus.filter(function (e) { return CM2.matieres.retient(sel, CM2.registre.get(e.id)); });
   }
 
   /** Exercices ratés dont la date de révision est arrivée.
@@ -222,9 +231,17 @@
     return P.sujetEtudie(spec.id, cahier);
   };
 
+  /** Les sortes d'exercices qu'une série lancée par `cle` peut servir. */
+  G.specsDe = function (cle) {
+    var sel = CM2.matieres.selection(cle);
+    if (!sel) return [];
+    return CM2.registre.liste().filter(function (s) {
+      return CM2.matieres.retient(sel, s) && G.servable(s);
+    });
+  };
+
   G.choisirSerie = function (matiere, nombre) {
-    var specs = (matiere === 'tout' ? CM2.registre.liste() : CM2.registre.parMatiere(matiere))
-      .filter(function (s) { return G.servable(s); });
+    var specs = G.specsDe(matiere);
     if (!specs.length) return [];
 
     var c = P.actuel();
