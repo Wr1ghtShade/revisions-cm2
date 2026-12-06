@@ -1,8 +1,10 @@
 # 📚 Le cahier de révisions — CM2
 
 Une application de révision pour un élève de CM2, année scolaire **2026-2027**.
-Elle s'ouvre en double-cliquant sur `index.html`. Il n'y a rien à installer,
-rien à configurer, et **rien ne quitte l'ordinateur**.
+Elle s'ouvre en double-cliquant sur `index.html`, ou en ligne sur
+<https://cm2.segond.ovh>. Il n'y a rien à installer, rien à configurer, et
+**rien ne quitte l'ordinateur** : même en ligne, tout est calculé dans le
+navigateur et les cahiers y restent.
 
 ![Aperçu du cahier de révisions CM2](img/preview-app-cm2.png)
 
@@ -20,8 +22,13 @@ rien à configurer, et **rien ne quitte l'ordinateur**.
 
 ## ✨ Ce que ça fait
 
-- 🎲 **221 sortes d'exercices**, et un nombre illimité de questions : chaque
+- 🎲 **233 sortes d'exercices**, et un nombre illimité de questions : chaque
   exercice est *fabriqué* à la demande, pas tiré d'une liste.
+- 🎯 **Une matière entière, ou un seul thème** : une période en histoire, un
+  thème ou les seules cartes en géographie.
+- 🗺️ **Des questions sur carte** : massifs, fleuves, régions et chefs-lieux,
+  mers, pays voisins, pays d'Europe, continents et océans, sur des cartes
+  tracées à partir de données publiques.
 - 🧠 **Révision espacée** : une notion ratée revient le lendemain, puis à 3, 7
   et 16 jours. Un exercice raté revient **à l'identique** — la même question,
   pas « une question du même genre ».
@@ -50,6 +57,10 @@ rien à configurer, et **rien ne quitte l'ordinateur**.
 start index.html          # Windows
 open index.html           # macOS
 ```
+
+Pour l'avoir sur son ordinateur : le zip de chaque version est dans les
+[releases](https://github.com/Wr1ghtShade/revisions-cm2/releases), et le site
+propose aussi le code en téléchargement (`sources-cm2.zip`, en bas de page).
 
 Les contrôles automatiques, eux, ont besoin de Node.js :
 
@@ -176,8 +187,11 @@ réponse **depuis l'énoncé, par un chemin totalement indépendant** du code de
 l'application : il lit le texte de la question, l'analyse avec son propre
 évaluateur, et compare.
 
-- **92 générateurs sur 221** sont recalculés, soit 27 365 exercices à chaque
+- **103 générateurs sur 233** sont recalculés, soit 30 665 exercices à chaque
   passage ;
+- une question sur carte se vérifie **sur la carte elle-même** : l'oracle y
+  cherche le seul repère en couleur, retrouve le repère dont c'est le tracé,
+  et compare son nom à la réponse annoncée ;
 - l'arithmétique y est **exactement rationnelle** — `747 ÷ 8` vaut `747/8`,
   jamais `93.37500000000001` ;
 - un QCM n'est déclaré juste que si la proposition retenue est **la seule**
@@ -190,9 +204,11 @@ l'application : il lit le texte de la question, l'analyse avec son propre
 Ce qui n'est pas recalculable est déclaré comme tel, avec sa raison : réponse
 lue sur une figure, réponse de langue, banque rédigée.
 
+Les chiffres sont ceux de la version `1.13.00`.
+
 ### 3. 📏 Les contrôles de banque
 
-Pour les 185 questions rédigées à la main, rien n'est calculé — donc rien n'est
+Pour les 192 questions rédigées à la main, rien n'est calculé — donc rien n'est
 vérifiable par le simple fait que le programme tourne. `tests/banques.js`
 remplace cette garantie :
 
