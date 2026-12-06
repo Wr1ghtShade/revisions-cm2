@@ -42,7 +42,9 @@ var LIVRES = [
   'app',
   'img',
   'tests',
-  'data/referentiel'
+  'data/referentiel',
+  // Les empreintes des données des cartes : tests/generer-cartes.js les lit.
+  'data/cartes'
 ];
 
 function git(args) {

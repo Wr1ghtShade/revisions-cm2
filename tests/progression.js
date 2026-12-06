@@ -13,8 +13,11 @@ var path = require('path');
 var vm = require('vm');
 
 var racine = path.join(__dirname, '..');
-var MODULES = ['app/version.js', 'app/rng.js', 'app/format.js', 'app/lettres.js', 'app/contraintes.js',
-               'app/qcm.js', 'app/registre.js', 'app/profil.js', 'app/progression.js'];
+// La table des matières et les domaines décident de ce qu'une série contient :
+// une matière, ou un seul de ses thèmes.
+var MODULES = ['app/version.js', 'app/matieres.js', 'app/rng.js', 'app/format.js', 'app/lettres.js',
+               'app/contraintes.js', 'app/qcm.js', 'app/registre.js', 'app/domaines.js',
+               'app/profil.js', 'app/progression.js'];
 
 /* --- Un navigateur de poche ------------------------------------------- */
 
@@ -268,6 +271,48 @@ console.log('\nLes noms réservés de JavaScript sont des noms comme les autres'
 });
 verifier('un générateur nommé « constructor » n\'existe pas', CM2.registre.get('constructor'), undefined);
 verifier('une mascotte nommée « constructor » n\'a pas de nom', P.nomAvatar('constructor'), 'mascotte');
+
+console.log('\nUne série peut ne porter que sur un thème');
+// Deux sortes factices par thème, rattachées à de vrais sujets du référentiel :
+// c'est le sujet qui situe une sorte dans son thème.
+[['h1', 'histoire', 'hg.hist.t1.s1'], ['h3', 'histoire', 'hg.hist.t3.s1'],
+ ['g1', 'geographie', 'hg.geo.t1.s1'], ['gc', 'geographie', 'hg.geo.reperes.fleuves']]
+  .forEach(function (x) {
+    CM2.registre.ajouter({
+      id: 'faux.' + x[0], matiere: x[1], objectifs: [x[2]], titre: 'Exercice ' + x[0],
+      generer: function () { return { enonce: 'Question ' + x[0] + ' ?', type: 'saisie',
+                                      bonne_reponse: '1', explication: 'Parce que.' }; }
+    });
+  });
+var M = CM2.matieres;
+function idsDe(cle) {
+  return Prog.choisirSerie(cle, 12).map(function (e) { return e.id; })
+    .filter(function (id, i, t) { return t.indexOf(id) === i; }).sort().join(',');
+}
+P.ouvrir('Themes');
+verifier('l\'histoire entière sert ses deux thèmes', idsDe('histoire'), 'faux.h1,faux.h3');
+verifier('la période des guerres ne sert qu\'elle', idsDe(M.cleTheme('histoire', 'hg.hist.t3')), 'faux.h3');
+verifier('les cartes ne servent que les cartes', idsDe(M.cleTheme('geographie', 'hg.geo.reperes')), 'faux.gc');
+verifier('un thème d\'une autre matière ne sert rien', idsDe(M.cleTheme('histoire', 'hg.geo.reperes')), '');
+verifier('un thème inconnu ne sert rien', idsDe(M.cleTheme('histoire', 'hg.hist.t9')), '');
+verifier('une matière inconnue ne sert rien', idsDe('chimie'), '');
+verifier('le nom d\'un thème le dit', M.selection(M.cleTheme('histoire', 'hg.hist.t3')).nom,
+         'Histoire — La France, des guerres mondiales à l\'Union européenne');
+
+console.log('\nL\'ancienne matière « histoire et géographie » reste lisible');
+verifier('elle porte son ancien nom', M.selection('histoire_geo').nom, 'Histoire et géographie');
+verifier('elle sert l\'histoire et la géographie', idsDe('histoire_geo'), 'faux.g1,faux.gc,faux.h1,faux.h3');
+verifier('elle n\'a plus de bouton', M.get('histoire_geo'), null);
+// Un exercice raté avant la séparation porte encore « histoire_geo » dans le
+// cahier : il revient dans la bonne matière, lue sur sa sorte.
+P.actuel().aRevoir.push({ id: 'faux.g1', graine: 3, titre: 'Exercice g1', matiere: 'histoire_geo',
+                          boite: 0, prochaine: P.aujourdhui() });
+verifier('un raté noté « histoire_geo » revient en géographie', Prog.aReviser('geographie').length, 1);
+verifier('… et pas en histoire', Prog.aReviser('histoire').length, 0);
+verifier('… ni dans un autre thème de géographie',
+         Prog.aReviser(M.cleTheme('geographie', 'hg.geo.reperes')).length, 0);
+verifier('… mais bien dans le sien', Prog.aReviser(M.cleTheme('geographie', 'hg.geo.t1')).length, 1);
+P.supprimer('Themes');
 
 console.log('\n' + (total - echecs) + ' vérifications réussies sur ' + total + '.');
 process.exit(echecs ? 1 : 0);

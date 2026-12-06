@@ -28,6 +28,9 @@ FICHIERS.forEach(function (f) {
 var CM2 = contexte.CM2;
 
 var ORACLE = require('./oracle-moteur.js').ORACLE;
+// Les questions sur carte se vérifient sur les tracés : l'oracle en reçoit les
+// données, et seulement elles.
+ORACLE.utiliserCartes(CM2.cartesDonnees);
 
 /* --- Passage en revue -------------------------------------------------- */
 
@@ -134,7 +137,7 @@ var parRaison = {};
 sansRegle.forEach(function (spec) {
   var raison = ORACLE.raisonHorsPortee(spec.id) ||
     (spec.matiere === 'mathematiques' ? 'AUCUNE RÈGLE — à écrire'
-     : (spec.matiere === 'emc' || spec.matiere === 'sciences')
+     : ['emc', 'sciences', 'histoire', 'geographie', 'numerique'].indexOf(spec.matiere) !== -1
        ? 'banque écrite : contrôlée par tests/banques.js'
      : 'réponse de langue : contrôlée par relecture (tests/echantillon.js)');
   parRaison[raison] = parRaison[raison] || [];

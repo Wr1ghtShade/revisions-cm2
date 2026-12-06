@@ -7,25 +7,28 @@
 
    Quatre règles commandent donc tout ce fichier :
 
-   1. AUCUNE DATE INVENTÉE. Seuls les sept repères du bloc
-      reperes_chronologiques sont utilisables. Le référentiel note lui-même que
-      les dates des deux guerres mondiales n'y figurent pas, parce que le
-      programme ne les énonce pas. Aucune question ne les emploie donc.
+   1. AUCUNE DATE INVENTÉE. Seuls les repères du bloc reperes_chronologiques
+      sont utilisables. Les sept premiers sont écrits dans le programme ; les
+      quatre derniers — les années des deux guerres mondiales, le 11 novembre
+      et le 8 mai — n'y sont pas, et ont été ajoutés avec leur source
+      officielle (loi, ministère des Armées).
 
    2. ZONE SENSIBLE — thème « La France, des guerres mondiales à l'Union
-      européenne ». Les guerres, la Résistance, la collaboration et le génocide
-      des Juifs ne font l'objet d'aucun questionnement fermé. Ces contenus se
-      traitent en classe avec un adulte. Conséquence directe : le sujet
-      « Deux guerres mondiales au vingtième siècle » N'EST PAS COUVERT ICI.
-      Le référentiel ne l'autorise que sur ses repères chronologiques, et ces
-      repères n'existent pas dans le fichier. Il reste donc vide, et c'est le
-      seul sujet évaluable du programme à l'être volontairement.
-      Seule la construction européenne, hors zone sensible, est traitée.
+      européenne ». La Résistance, la collaboration, le génocide des Juifs et
+      les persécutions ne font l'objet d'aucun questionnement fermé : ces
+      contenus se traitent en classe avec un adulte. Le sujet « Deux guerres
+      mondiales au vingtième siècle » n'est interrogé que sur ses repères
+      chronologiques — quand ont eu lieu les deux guerres, ce qu'on commémore
+      le 11 novembre et le 8 mai — et chacune de ses questions cite le repère
+      d'où elle vient. Rien sur les combats, rien sur les responsabilités.
 
    3. AUCUN TERRITOIRE PARTICULIER. Les sujets de géographie reposent sur des
-      études de cas choisies localement par le professeur. Aucune question ne
-      suppose l'étude de telle ville, de tel quartier ou de tel écoquartier :
-      seules les notions générales sont évaluables.
+      études de cas choisies localement par le professeur. Aucune question de
+      cette banque ne suppose l'étude de telle ville, de tel quartier ou de tel
+      écoquartier : seules les notions générales sont évaluables. Les grands
+      repères (massifs, fleuves, régions…) sont une autre affaire — on les
+      nomme et on les situe sur une carte — et ils ont leurs propres
+      questions, dans app/generateurs/geographie-cartes.js.
 
    4. COUVERTURE VARIABLE. Au thème de l'âge industriel, « parmi les sujets
       d'étude proposés, le professeur en choisit deux ». Les quatre sujets sont
@@ -35,7 +38,12 @@
    Pipeline habituel : extraire, rédiger, rattacher, contrôler. Les questions
    sont rattachées au sujet d'étude, et celles qui affirment une date citent le
    repère d'où elle vient. tests/banques.js vérifie tout cela, et refuse toute
-   année qui ne figurerait pas dans le référentiel. */
+   année qui ne figurerait pas dans le référentiel.
+
+   Depuis la version 1.13.00, l'histoire et la géographie sont deux matières :
+   chaque sujet est rangé sous la sienne d'après son identifiant (hg.hist…,
+   hg.geo…). Les identifiants n'ont pas changé, pour que la révision espacée
+   des cahiers existants continue sans rupture. */
 (function (CM2) {
   'use strict';
 
@@ -206,6 +214,68 @@
 
     /* ================================================== Histoire — thème 3
        Seule la construction européenne est traitée : voir l'en-tête. */
+
+    /* Zone sensible : uniquement les repères chronologiques, et chaque
+       question cite le sien. Les leurres datés n'emploient que des années du
+       référentiel ; « le 14 juillet » et « le 1er mai » sont des dates de fêtes
+       nationales qui ne figurent pas au programme, jamais présentées comme
+       justes. */
+    {
+      sujet: 'hg.hist.t3.s1',
+      titre: 'Les deux guerres mondiales : les repères',
+      questions: [
+        {
+          q: 'En quelles années a eu lieu la Première Guerre mondiale ?',
+          bonne: '1914-1918',
+          leurres: ['1939-1945', '1870-1914', '1918-1939'],
+          repere: 'hg.rep.guerre1',
+          explication: 'La Première Guerre mondiale a duré de 1914 à 1918 : on écrit 1914-1918.'
+        },
+        {
+          q: 'En quelles années a eu lieu la Seconde Guerre mondiale ?',
+          bonne: '1939-1945',
+          leurres: ['1914-1918', '1918-1939', '1914-1945'],
+          repere: 'hg.rep.guerre2',
+          explication: 'La Seconde Guerre mondiale a duré de 1939 à 1945 : on écrit 1939-1945.'
+        },
+        {
+          q: 'Laquelle des deux guerres mondiales a eu lieu en premier ?',
+          bonne: 'la Première Guerre mondiale',
+          leurres: ['la Seconde Guerre mondiale', 'elles ont eu lieu en même temps'],
+          repere: 'hg.rep.guerre1',
+          explication: 'La Première Guerre mondiale (1914-1918) a eu lieu avant la Seconde (1939-1945).'
+        },
+        {
+          q: 'Que commémore-t-on chaque année le 11 novembre ?',
+          bonne: 'l\'armistice de 1918, qui a mis fin aux combats de la Première Guerre mondiale',
+          leurres: ['la victoire de 1945, à la fin de la Seconde Guerre mondiale',
+                    'le centenaire de la République', 'la fête du Travail'],
+          repere: 'hg.rep.11novembre',
+          explication: 'Le 11 novembre est la journée de commémoration de l\'armistice de 1918. C\'est un jour férié depuis une loi de 1922.'
+        },
+        {
+          q: 'Que commémore-t-on chaque année le 8 mai ?',
+          bonne: 'la victoire de 1945, qui marque la fin de la Seconde Guerre mondiale en Europe',
+          leurres: ['l\'armistice de 1918', 'le centenaire de la République', 'la fête du Travail'],
+          repere: 'hg.rep.8mai',
+          explication: 'Le 8 mai est la journée de commémoration de la victoire du 8 mai 1945, qui marque la fin de la Seconde Guerre mondiale en Europe. C\'est un jour férié.'
+        },
+        {
+          q: 'Quel jour commémore-t-on l\'armistice de 1918 ?',
+          bonne: 'le 11 novembre',
+          leurres: ['le 8 mai', 'le 14 juillet', 'le 1er mai'],
+          repere: 'hg.rep.11novembre',
+          explication: 'L\'armistice qui a mis fin aux combats de la Première Guerre mondiale a été signé le 11 novembre 1918. On le commémore chaque 11 novembre.'
+        },
+        {
+          q: 'Quel jour commémore-t-on la victoire de 1945 ?',
+          bonne: 'le 8 mai',
+          leurres: ['le 11 novembre', 'le 14 juillet', 'le 1er mai'],
+          repere: 'hg.rep.8mai',
+          explication: 'La victoire de 1945 est commémorée chaque 8 mai : elle marque la fin de la Seconde Guerre mondiale en Europe.'
+        }
+      ]
+    },
 
     {
       sujet: 'hg.hist.t3.s2',
@@ -426,11 +496,13 @@
   ];
 
   /* Un générateur par sujet d'étude : la notion suivie par la révision espacée
-     est alors exactement une entrée du référentiel. */
+     est alors exactement une entrée du référentiel. La matière se lit sur
+     l'identifiant du sujet : hg.hist… pour l'histoire, hg.geo… pour la
+     géographie. */
   BANQUE.forEach(function (bloc) {
     reg.ajouter({
       id: bloc.sujet,
-      matiere: 'histoire_geo',
+      matiere: /^hg\.hist\./.test(bloc.sujet) ? 'histoire' : 'geographie',
       objectifs: [bloc.sujet],
       titre: bloc.titre,
       optionnel: bloc.optionnel === true,

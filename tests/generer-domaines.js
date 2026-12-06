@@ -22,7 +22,8 @@ var SOURCES = [
   { fichier: 'maths-cm2.json', matiere: 'mathematiques' },
   { fichier: 'francais-cm2.json', matiere: 'francais' },
   { fichier: 'sciences-cm2.json', matiere: 'sciences' },
-  { fichier: 'histoire-geo-cm2.json', matiere: 'histoire_geo' },
+  // Deux matières dans un même référentiel : chaque moitié donne la sienne.
+  { fichier: 'histoire-geo-cm2.json', matieres: { histoire: 'histoire', geographie: 'geographie' } },
   { fichier: 'numerique-crcn-cm2.json', matiere: 'numerique' },
   { fichier: 'emc-cm2.json', matiere: 'emc' }
 ];
@@ -70,9 +71,10 @@ function extraire() {
     // eux-mêmes en sujets d'étude. Le sujet d'étude joue ici le rôle de
     // l'objectif : c'est lui que le référentiel marque évaluable ou non.
     if (d.histoire && d.geographie) {
-      [d.histoire, d.geographie].forEach(function (moitie) {
+      ['histoire', 'geographie'].forEach(function (cle) {
+        var moitie = d[cle];
         out.push({
-          matiere: src.matiere,
+          matiere: src.matieres[cle],
           id: moitie.id,
           nom: moitie.nom,
           sous: (moitie.themes || []).map(function (t) {

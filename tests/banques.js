@@ -29,6 +29,12 @@ contexte.window = contexte;
 require('./charger').tranche('banques').forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(racine, f), 'utf8'), contexte, { filename: f });
 });
+// Les questions sur carte sont fabriquées par un générateur, mais tout ce
+// qu'elles affirment vient du référentiel, comme une banque : elles sont
+// contrôlées ici, avec l'histoire-géographie.
+['app/generateurs/geographie-cartes.js'].forEach(function (f) {
+  vm.runInContext(fs.readFileSync(path.join(racine, f), 'utf8'), contexte, { filename: f });
+});
 var CM2 = contexte.CM2;
 
 var BANQUES = [
@@ -337,27 +343,46 @@ BANQUES.forEach(function (b) {
     });
   });
 
-  /* Zone sensible : les guerres mondiales ne portent aucune question. */
+  /* Zone sensible : un sujet « évaluable uniquement sur les repères
+     chronologiques » ne porte que des questions qui citent un repère, et un
+     repère de la zone sensible — pas une date prise ailleurs. */
+  var sujetsReperesSeuls = {};
   Object.keys(sensibles).forEach(function (id) {
     var detail = ((ref.contraintes_generation.zone_sensible || {}).detail_sujets || {})[id] || '';
-    if (/uniquement sur les repères chronologiques/.test(detail)) {
-      exiger(!couverts[id],
-             id + ' : zone sensible sans repère chronologique disponible — aucune question ' +
-             'ne doit y être rattachée');
-    }
+    if (/uniquement sur les repères chronologiques/.test(detail)) sujetsReperesSeuls[id] = true;
+  });
+  banque.forEach(function (bloc) {
+    if (!sujetsReperesSeuls[bloc.sujet]) return;
+    bloc.questions.forEach(function (q, i) {
+      var rep = reperes[q.repere];
+      exiger(!!rep && rep.zone_sensible === true,
+             bloc.sujet + ' question ' + (i + 1) + ' : zone sensible — la question doit citer ' +
+             'un repère chronologique de la zone sensible (elle cite « ' + q.repere + ' »)');
+    });
   });
 
-  /* Les mots que la zone sensible interdit d'aborder par une question. */
-  var texteHG = banque.map(function (bloc) {
-    return bloc.questions.map(function (q) {
-      return q.q + ' ' + q.bonne + ' ' + (q.leurres || []).join(' ') + ' ' + q.explication;
-    }).join(' ');
-  }).join(' ').toLowerCase();
+  /* Les mots que la zone sensible interdit d'aborder par une question. Le nom
+     des deux guerres est permis dans les seules questions de repères, qui ne
+     parlent que de dates. */
+  function texteDe(blocs) {
+    return blocs.map(function (bloc) {
+      return bloc.questions.map(function (q) {
+        return q.q + ' ' + q.bonne + ' ' + (q.leurres || []).join(' ') + ' ' + q.explication;
+      }).join(' ');
+    }).join(' ').toLowerCase();
+  }
+  var texteHG = texteDe(banque);
+  var texteHorsReperes = texteDe(banque.filter(function (b) { return !sujetsReperesSeuls[b.sujet]; }));
   ['génocide', 'collaboration', 'résistance', 'déportation', 'persécution', 'nazi',
-   'première guerre mondiale', 'seconde guerre mondiale', 'grande guerre']
+   'juif', 'bataille', 'tranchée']
     .forEach(function (mot) {
       exiger(texteHG.indexOf(mot) === -1,
              'zone sensible : le mot « ' + mot + ' » ne doit pas figurer dans une question');
+    });
+  ['première guerre mondiale', 'seconde guerre mondiale', 'grande guerre']
+    .forEach(function (mot) {
+      exiger(texteHorsReperes.indexOf(mot) === -1,
+             'zone sensible : « ' + mot + ' » ne doit figurer que dans les questions de repères');
     });
 
   /* Aucun territoire particulier supposé étudié : les études de cas sont
@@ -368,17 +393,28 @@ BANQUES.forEach(function (b) {
              'une question suppose l\'étude d\'un territoire particulier : « ' + ville + ' »');
     });
 
-  /* Couverture : tout sujet évaluable porte des questions, sauf celui que la
-     zone sensible laisse volontairement vide. */
+  /* Couverture : tout sujet évaluable porte des questions. Ceux des grands
+     repères géographiques sont couverts par les questions sur carte, qui ont
+     leurs propres contrôles plus bas. */
   Object.keys(sujets).forEach(function (id) {
     var s = sujets[id];
-    var detail = ((ref.contraintes_generation.zone_sensible || {}).detail_sujets || {})[id] || '';
-    var laisseVide = /uniquement sur les repères chronologiques/.test(detail);
-    if (s.evaluable === true && !laisseVide) {
-      exiger(couverts[id], id + ' : sujet évaluable sans aucune question');
-    } else if (s.evaluable !== true) {
-      exiger(!couverts[id], id + ' : sujet non évaluable, il ne doit porter aucune question');
+    var surCarte = /^hg\.geo\.reperes\./.test(id);
+    var couvert = surCarte ? !!CM2.registre.get(id) : !!couverts[id];
+    if (s.evaluable === true) {
+      exiger(couvert, id + ' : sujet évaluable sans aucune question');
+    } else {
+      exiger(!couvert, id + ' : sujet non évaluable, il ne doit porter aucune question');
     }
+    if (surCarte) exiger(!couverts[id], id + ' : sujet sur carte, il ne doit pas avoir de questions écrites');
+  });
+
+  /* Chaque sujet est rangé sous sa matière : l'histoire et la géographie sont
+     deux matières depuis la version 1.13.00. */
+  Object.keys(sujets).forEach(function (id) {
+    var spec = CM2.registre.get(id);
+    if (!spec) return;
+    var attendue = /^hg\.hist\./.test(id) ? 'histoire' : 'geographie';
+    exiger(spec.matiere === attendue, id + ' : rangé sous « ' + spec.matiere + ' » au lieu de « ' + attendue + ' »');
   });
 
   banque.forEach(function (bloc) {
@@ -390,6 +426,124 @@ BANQUES.forEach(function (b) {
         break;
       }
     }
+  });
+})();
+
+/* ====================================================================== */
+/* Géographie — les questions sur carte                                   */
+/* ====================================================================== */
+
+/* Une carte fausse enseigne une géographie fausse. Ce qu'on vérifie :
+   - la copie du référentiel dans app/cartes-donnees.js n'a pas dérivé ;
+   - chaque repère a son tracé, et chaque tracé est un repère du référentiel ;
+   - chaque question montre exactement un repère en couleur, et c'est celui
+     de la bonne réponse ;
+   - les leurres sont des repères de la même sorte ;
+   - l'explication parle bien du repère de la réponse. */
+(function controlerCartes() {
+  var ref = JSON.parse(fs.readFileSync(path.join(racine, 'data/referentiel/histoire-geo-cm2.json'), 'utf8'));
+  var D = CM2.cartesDonnees;
+  var Ca = CM2.cartes;
+  var ACCENT = '#cf4436';
+  var CHAMPS = ['id', 'categorie', 'nom', 'le', 'situation', 'se_jette', 'chef_lieu', 'region', 'ue'];
+
+  var refReperes = ref.reperes_geographiques;
+  console.log('\n--- Cartes : ' + refReperes.length + ' repères, ' + D.sujets.length + ' sortes de questions');
+
+  // La copie.
+  exiger(D.reperes.length === refReperes.length,
+         'cartes : ' + D.reperes.length + ' repères dans app/cartes-donnees.js, ' +
+         refReperes.length + ' au référentiel — relancer tests/generer-cartes.js');
+  refReperes.forEach(function (r, i) {
+    var copie = D.reperes[i] || {};
+    CHAMPS.forEach(function (c) {
+      exiger(JSON.stringify(copie[c]) === JSON.stringify(r[c]),
+             'cartes : ' + r.id + ', champ « ' + c + ' » différent du référentiel — relancer tests/generer-cartes.js');
+    });
+  });
+  var theme = ref.geographie.themes.filter(function (t) { return t.id === 'hg.geo.reperes'; })[0];
+  exiger(!!theme, 'cartes : le thème hg.geo.reperes manque au référentiel');
+  if (theme) {
+    exiger(JSON.stringify(theme.sujets_etude.map(function (s) { return [s.id, s.categorie]; })) ===
+           JSON.stringify(D.sujets.map(function (s) { return [s.id, s.categorie]; })),
+           'cartes : les sujets copiés ne suivent pas le référentiel — relancer tests/generer-cartes.js');
+  }
+
+  // Les repères et leurs tracés.
+  var parId = {}, parSorte = {};
+  refReperes.forEach(function (r) {
+    exiger(!parId[r.id], 'cartes : repère en double « ' + r.id + ' »');
+    parId[r.id] = r;
+    (parSorte[r.categorie] = parSorte[r.categorie] || []).push(r);
+    // Une ville n'a pas d'article : « Lille », pas « la Lille ».
+    exiger(r.nom && r.source && (r.le || r.categorie === 'ville'),
+           'cartes : ' + r.id + ' sans nom, sans forme « le » ou sans source');
+  });
+  Object.keys(parSorte).forEach(function (sorte) {
+    var couche = Ca.couche(sorte);
+    parSorte[sorte].forEach(function (r) {
+      exiger(!!couche[r.id], 'cartes : ' + r.id + ' n\'a pas de tracé');
+    });
+    Object.keys(couche).forEach(function (id) {
+      exiger(parId[id] && parId[id].categorie === sorte, 'cartes : tracé « ' + id + ' » sans repère au référentiel');
+    });
+    var noms = parSorte[sorte].map(function (r) { return r.nom.toLowerCase(); });
+    noms.forEach(function (n, i) {
+      exiger(noms.indexOf(n) === i, 'cartes : deux repères « ' + sorte + ' » s\'appellent « ' + n + ' »');
+    });
+  });
+  refReperes.forEach(function (r) {
+    if (r.categorie === 'region') {
+      exiger(parId[r.chef_lieu] && parId[r.chef_lieu].region === r.id,
+             'cartes : ' + r.id + ' et son chef-lieu ne se désignent pas l\'un l\'autre');
+    }
+    if (r.categorie === 'fleuve') exiger(!!r.se_jette, 'cartes : ' + r.id + ' sans « se_jette »');
+    if (r.categorie === 'pays_europe') exiger(typeof r.ue === 'boolean', 'cartes : ' + r.id + ' sans « ue »');
+    if (r.situation !== undefined) exiger(!/\.$/.test(r.situation), 'cartes : ' + r.id + ' : la situation finit par un point');
+  });
+
+  // Les questions.
+  D.sujets.forEach(function (sujet) {
+    var spec = CM2.registre.get(sujet.id);
+    exiger(!!spec, 'cartes : aucun générateur pour ' + sujet.id);
+    if (!spec) return;
+    exiger(spec.matiere === 'geographie', 'cartes : ' + sujet.id + ' n\'est pas rangé en géographie');
+    var sorte = parSorte[sujet.categorie] || [];
+    var nomsSorte = sorte.map(function (r) { return r.nom; });
+    var vus = {};
+    for (var g = 0; g < 300; g++) {
+      var ex;
+      try { ex = CM2.registre.produire(sujet.id, g); }
+      catch (e) { echecs.push(sujet.id + ' graine ' + g + ' : ' + e.message); break; }
+      var ou = sujet.id + ' graine ' + g;
+      var bonne = ex.propositions[ex.bonne_reponse];
+      var cible = sorte.filter(function (r) { return r.nom === bonne; })[0];
+      exiger(!!cible, ou + ' : la réponse « ' + bonne + ' » n\'est pas un repère de la sorte');
+      if (!cible) continue;
+      vus[cible.id] = true;
+      exiger(ex.propositions.length === Math.min(4, sorte.length), ou + ' : nombre de propositions');
+      ex.propositions.forEach(function (p) {
+        exiger(nomsSorte.indexOf(p) !== -1, ou + ' : « ' + p + ' » n\'est pas un repère de la sorte');
+      });
+      // Un seul élément en couleur, et c'est le tracé du repère de la réponse.
+      var colores = (ex.figure.match(/<(path|circle)\b[^>]*>/g) || []).filter(function (el) {
+        return el.indexOf(ACCENT) !== -1;
+      });
+      exiger(colores.length === 1, ou + ' : ' + colores.length + ' éléments en couleur au lieu d\'un');
+      var trace = Ca.couche(sujet.categorie)[cible.id];
+      var attendu = Array.isArray(trace) ? 'cx="' + trace[0] + '" cy="' + trace[1] + '"' : 'd="' + trace + '"';
+      exiger(colores.length === 1 && colores[0].indexOf(attendu) !== -1,
+             ou + ' : le repère en couleur n\'est pas « ' + bonne + ' »');
+      // Rien sur la carte ne donne la réponse.
+      exiger(ex.figure.toLowerCase().indexOf(bonne.toLowerCase()) === -1,
+             ou + ' : la carte contient le nom de la réponse');
+      exiger(ex.explication.indexOf(cible.le) !== -1 || ex.explication.indexOf(cible.nom) !== -1,
+             ou + ' : l\'explication ne nomme pas le repère de la réponse');
+    }
+    // Trois cents tirages suffisent à montrer chaque repère au moins une fois.
+    sorte.forEach(function (r) {
+      exiger(vus[r.id], sujet.id + ' : « ' + r.nom + ' » n\'est jamais interrogé en 300 tirages');
+    });
   });
 })();
 

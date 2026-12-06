@@ -66,9 +66,9 @@ l'ouvre par son adresse.
 
 ---
 
-## 📐 Les six domaines
+## 📐 Les matières
 
-Chiffres de la version `1.11.00`. « Couverts » compte les objectifs du
+Chiffres de la version `1.13.00`. « Couverts » compte les objectifs du
 programme officiel qu'au moins un exercice travaille.
 
 | Matière | Exercices | Objectifs couverts |
@@ -76,9 +76,26 @@ programme officiel qu'au moins un exercice travaille.
 | 📐 Mathématiques | 114 | 109 / 115 |
 | 🖋️ Français | 41 | 39 / 82 |
 | 🔬 Sciences et technologie | 27 | 60 / 81 |
-| 🗺️ Histoire-géographie | 17 | 17 / 19 |
+| 📜 Histoire | 9 | 9 / 9 |
+| 🗺️ Géographie | 18 | 18 / 19 |
 | 💻 Numérique (CRCN) | 10 | 18 / 47 |
 | 🏛️ Vivre en république (EMC) | 12 | 12 / 14 |
+
+En histoire et en géographie, on peut aussi réviser **un seul thème** : une
+période du programme d'histoire, un thème de géographie, ou les seules cartes.
+
+### Les cartes
+
+La géographie pose des questions sur carte, pour « nommer et localiser les
+grands repères géographiques » (compétence du cycle 3) : un seul repère est en
+couleur, l'élève le nomme. 76 repères en neuf sortes — massifs, fleuves,
+régions, chefs-lieux de région, mers et océan qui bordent la France, pays
+voisins, pays d'Europe, continents, océans.
+
+Aucune carte n'est dessinée à la main. Les tracés sont projetés et simplifiés
+par `tests/generer-cartes.js` à partir de données publiques — IGN Admin Express
+pour les régions, Natural Earth pour le reste —, dont les adresses et les
+empreintes sont dans [`data/cartes/SOURCES.md`](data/cartes/SOURCES.md).
 
 ### Ce qui n'est pas couvert, et pourquoi
 
@@ -93,10 +110,11 @@ pas par un écran.
 - **21 objectifs de sciences** et **29 repères du CRCN** décrivent un geste —
   monter un circuit, fabriquer une maquette, paramétrer un outil. Il n'y a pas
   de fait à restituer derrière un geste.
-- **Les guerres mondiales** ne portent aucune question. Le programme ne
-  l'autorise que sur des repères chronologiques qu'il n'énonce nulle part, et
-  la Résistance, la collaboration et le génocide des Juifs se traitent en
-  classe avec un adulte.
+- **Les guerres mondiales** ne sont interrogées que sur leurs repères
+  chronologiques — les années des deux guerres, le 11 novembre, le 8 mai —,
+  ajoutés au référentiel avec leur source officielle. La Résistance, la
+  collaboration et le génocide des Juifs ne portent aucune question : ils se
+  traitent en classe avec un adulte.
 - **Le cyberharcèlement** ne porte aucune question, sous aucune forme.
   L'Éducation nationale impose un traitement en classe avec un adulte présent.
   En cas de besoin : **3018**, numéro national contre les violences numériques.
@@ -114,7 +132,8 @@ espace de noms global `CM2`. Pas de React, pas de Vite, pas de `npm install`.
 La raison est technique et elle est contraignante : ouverte depuis le disque en
 `file://`, une page n'a le droit ni d'utiliser les modules ES, ni d'appeler
 `fetch()`. Aucun fichier de données ne peut donc être lu au chargement — d'où
-`app/domaines.js`, qui est **généré** depuis les JSON du référentiel.
+`app/domaines.js` et `app/cartes-donnees.js`, qui sont **générés** depuis les
+JSON du référentiel et les données cartographiques.
 
 ### On stocke des graines, pas des questions
 
@@ -129,7 +148,8 @@ fiche imprimée d'être réimprimée telle quelle depuis sa seule référence.
 | | |
 |---|---|
 | **Générateurs paramétrés** | Le code calcule l'énoncé *et* la réponse. Mathématiques, français. |
-| **Banques rédigées** | Les contenus sont institutionnels, pas paramétrables. Sciences, histoire-géo, numérique, EMC. |
+| **Banques rédigées** | Les contenus sont institutionnels, pas paramétrables. Sciences, histoire, géographie, numérique, EMC. |
+| **Questions sur carte** | Un générateur, mais tout ce qu'il affirme vient du référentiel, comme une banque. Géographie. |
 
 Les banques suivent un pipeline en quatre étapes, imposé par le projet :
 **extraire** les seuls contenus évaluables du référentiel → **rédiger** sans
@@ -192,7 +212,7 @@ remplace cette garantie :
 
 ```bash
 node tests/verifier.js              # forme, reproductibilité, place de la bonne réponse
-node tests/banques.js               # les 4 banques contre leurs référentiels
+node tests/banques.js               # les banques et les cartes contre leurs référentiels
 node tests/progression.js           # révision espacée
 node tests/bilan.js                 # lectures du cahier
 node tests/classe.js                # vue enseignant
@@ -234,9 +254,11 @@ app/
   registre.js           Déclaration et production des exercices
   qcm.js                Fabrication des QCM et de leurs leurres
   figures.js            Figures SVG : horloge, quadrillage, patrons, angles…
+  cartes-donnees.js     ⚙️ GÉNÉRÉ : les tracés des cartes (tests/generer-cartes.js)
+  cartes.js             Les cartes SVG des questions de géographie
   domaines.js           ⚙️ GÉNÉRÉ depuis data/referentiel
-  generateurs/          15 fichiers : mathématiques et français
-  banques/              4 banques rédigées : sciences, histoire-géo, numérique, EMC
+  generateurs/          17 fichiers : mathématiques, français, cartes, révisions
+  banques/              4 banques rédigées : sciences, histoire-géographie, numérique, EMC
   profil.js             Les cahiers : stockage, export, restauration
   progression.js        Révision espacée, composition des séries
   bilan.js              Ce que le cahier sait raconter
@@ -246,6 +268,7 @@ app/
   version.js            Le journal des versions (source du CHANGELOG)
 
 data/referentiel/       Les programmes officiels, extraits des PDF du BO
+data/cartes/            Sources et empreintes des données des cartes
 tests/                  Les contrôles automatiques
 ```
 
@@ -278,6 +301,7 @@ du Bulletin officiel et rangés dans `data/referentiel/` avec leur source :
 | Français | Programme de français du cycle 3 | BO n° 16 du 17 avril 2025 |
 | Sciences et technologie | Programme de sciences et technologie du cycle 3 | BO n° 25 du 22 juin 2023 |
 | Histoire-géographie | Programme du cycle de consolidation | BO n° 31 du 30 juillet 2020 |
+| Cartes | IGN Admin Express (régions), Natural Earth (le reste) | Licence Ouverte 2.0 ; domaine public |
 | Numérique | Cadre de référence des compétences numériques | Décret n° 2019-919, BO n° 37 du 10 octobre 2019 |
 | EMC | Programme d'enseignement moral et civique | BO n° 24 du 13 juin 2024 |
 

@@ -198,7 +198,7 @@
           objectifs: ["sci.t4.p2.b1.01","sci.t4.p2.b1.02","sci.t4.p2.b1.03","sci.t4.p2.b2.01","sci.t4.p2.b2.02","sci.t4.p2.b2.03","sci.t4.p2.b2.04","sci.t4.p2.b3.01","sci.t4.p2.b3.02"] }
       ] },
 
-    { matiere: "histoire_geo", id: "hg.hist",
+    { matiere: "histoire", id: "hg.hist",
       nom: "Histoire",
       sous: [
         { id: "hg.hist.t1", nom: "Le temps de la République",
@@ -209,7 +209,7 @@
           objectifs: ["hg.hist.t3.s1","hg.hist.t3.s2"] }
       ] },
 
-    { matiere: "histoire_geo", id: "hg.geo",
+    { matiere: "geographie", id: "hg.geo",
       nom: "Géographie",
       sous: [
         { id: "hg.geo.t1", nom: "Se déplacer",
@@ -217,7 +217,9 @@
         { id: "hg.geo.t2", nom: "Communiquer d'un bout à l'autre du monde grâce à l'Internet",
           objectifs: ["hg.geo.t2.s1","hg.geo.t2.s2","hg.geo.t2.s3"] },
         { id: "hg.geo.t3", nom: "Mieux habiter",
-          objectifs: ["hg.geo.t3.s1","hg.geo.t3.s2","hg.geo.t3.s3"] }
+          objectifs: ["hg.geo.t3.s1","hg.geo.t3.s2","hg.geo.t3.s3"] },
+        { id: "hg.geo.reperes", nom: "Les grands repères géographiques",
+          objectifs: ["hg.geo.reperes.relief","hg.geo.reperes.fleuves","hg.geo.reperes.regions","hg.geo.reperes.villes","hg.geo.reperes.littoraux","hg.geo.reperes.voisins","hg.geo.reperes.europe","hg.geo.reperes.continents","hg.geo.reperes.oceans"] }
       ] },
 
     { matiere: "numerique", id: "num.1",

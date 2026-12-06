@@ -1080,7 +1080,58 @@
     }
   }
 
+  /* --- Géographie : les questions sur carte ------------------------------
+
+     L'énoncé ne contient pas la réponse : elle est sur la carte. Le second
+     chemin part donc de la figure. On y cherche l'élément en couleur — il doit
+     y en avoir exactement un —, on retrouve dans les données des cartes le
+     repère dont c'est le tracé, et on compare son nom à la réponse annoncée.
+
+     Les données des cartes ne sont pas une fonction de l'application mais un
+     fichier de tracés généré : on les reçoit par utiliserCartes(), comme on
+     recevrait une table. Sans elles, la règle ne conclut pas. */
+  var CARTES = null;
+  var COULEUR_REPERE = '#cf4436';
+  var SUJETS_CARTE = ['hg.geo.reperes.relief', 'hg.geo.reperes.fleuves', 'hg.geo.reperes.regions',
+                      'hg.geo.reperes.villes', 'hg.geo.reperes.littoraux', 'hg.geo.reperes.voisins',
+                      'hg.geo.reperes.europe', 'hg.geo.reperes.continents', 'hg.geo.reperes.oceans'];
+
+  function attribut(balise, nom) {
+    var m = new RegExp('\\s' + nom + '="([^"]*)"').exec(balise);
+    return m ? m[1] : null;
+  }
+
+  function regleCarte(c) {
+    if (!CARTES) inconnu('données des cartes absentes : appeler ORACLE.utiliserCartes()');
+    var colores = (String(c.ex.figure || '').match(/<(path|circle)\b[^>]*>/g) || [])
+      .filter(function (b) { return b.indexOf(COULEUR_REPERE) !== -1; });
+    if (colores.length !== 1) return { texte: '(' + colores.length + ' repères en couleur)' };
+
+    var b = colores[0];
+    var trouves = [];
+    ['france', 'europe', 'monde'].forEach(function (carte) {
+      var k = CARTES[carte];
+      Object.keys(k).forEach(function (couche) {
+        var v = k[couche];
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+        Object.keys(v).forEach(function (id) {
+          var t = v[id];
+          var egal = Array.isArray(t)
+            ? attribut(b, 'cx') === String(t[0]) && attribut(b, 'cy') === String(t[1])
+            : attribut(b, 'd') === t;
+          if (egal) trouves.push(id);
+        });
+      });
+    });
+    if (trouves.length !== 1) return { texte: '(' + trouves.length + ' repères pour ce tracé)' };
+    var r = CARTES.reperes.filter(function (x) { return x.id === trouves[0]; })[0];
+    if (!r) inconnu('tracé sans repère : « ' + trouves[0] + ' »');
+    return { texte: r.nom };
+  }
+  SUJETS_CARTE.forEach(function (id) { regle(id, regleCarte); });
+
   racine.ORACLE = {
+    utiliserCartes: function (donnees) { CARTES = donnees; },
     examiner: examiner,
     aUneRegle: function (id) { return !!REGLES[id]; },
     raisonHorsPortee: function (id) { return HORS_PORTEE[id] || null; },
